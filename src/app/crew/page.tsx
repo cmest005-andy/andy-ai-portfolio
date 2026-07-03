@@ -22,6 +22,13 @@
  */
 
 /**
+ * Source-of-truth URL for the squad's public GitHub repo. Kept as a
+ * single named constant (rather than inlined in JSX) so it's easy to
+ * update in one place if the repo ever moves or is renamed.
+ */
+const SQUAD_REPO_URL = "https://github.com/cmest005-andy/crewai_agents";
+
+/**
  * Agent roster, kept data-driven (rather than four hand-rolled JSX
  * blocks) so the squad lineup is easy to reorder/extend later without
  * touching the rendering logic (Open/Closed). Each entry alternates its
@@ -64,7 +71,8 @@ export default function CrewPage() {
     <div className="mx-auto max-w-5xl px-6 py-24">
       {/* ---------------------------------------------------------------
           Page header — mirrors the Home/Journey hero pattern: one glow
-          heading, one legible non-glow intro paragraph.
+          heading, one legible non-glow intro paragraph, plus a
+          prominent link to the squad's actual public source code.
           --------------------------------------------------------------- */}
       <section className="flex flex-col items-start gap-6 py-16 text-left sm:py-20">
         <p className="font-display text-xs uppercase tracking-[0.3em] text-neon-cyan-300/80">
@@ -81,6 +89,20 @@ export default function CrewPage() {
           job, runs in a fixed sequence, and hands off cleanly to the next.
           Here&apos;s how each one works.
         </p>
+
+        {/* External link to the squad's real source — reuses the same
+            "Visit Site" link pattern from /projects (glow-colored text,
+            new tab, rel="noopener noreferrer" to guard against
+            reverse-tabnabbing on this cross-origin destination). */}
+        <a
+          href={SQUAD_REPO_URL}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="mt-2 inline-flex w-fit items-center gap-1 font-display text-xs uppercase tracking-[0.2em] text-glow-cyan hover:underline"
+        >
+          View squad.py on GitHub
+          <span aria-hidden="true">&rarr;</span>
+        </a>
       </section>
 
       {/* ---------------------------------------------------------------

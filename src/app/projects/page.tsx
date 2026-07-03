@@ -32,20 +32,28 @@ import Link from "next/link";
 /** Shape shared by every project card, regardless of which section it
  * renders in. Keeping this as a single type (rather than duplicating
  * card markup per section) follows the Open/Closed principle — new
- * projects can be added to either list without touching render logic. */
+ * projects can be added to either list without touching render logic.
+ *
+ * `repoUrl` is intentionally optional: squad-built demos with public
+ * repos can supply it to render a "View Source" link, while projects
+ * whose repos stay private (e.g. the Main Project golf app) simply
+ * omit it and the card renders without that link — no per-card
+ * branching needed in the page itself. */
 type Project = {
   id: string;
   name: string;
   glow: "cyan" | "magenta";
   description: string;
   url: string;
+  repoUrl?: string;
 };
 
 /**
  * Andy's main, hands-on project — built directly with Claude Code,
  * not the four-agent squad. Kept as its own array (rather than a bare
  * object) so it renders through the same `ProjectCard` mapping logic
- * as the squad-built demos below.
+ * as the squad-built demos below. No `repoUrl` is set here since this
+ * repo stays private.
  */
 const MAIN_PROJECT: readonly Project[] = [
   {
@@ -63,7 +71,8 @@ const MAIN_PROJECT: readonly Project[] = [
  * JSX blocks) so entries are easy to add/reorder later without
  * touching the rendering logic (Open/Closed principle). Each entry
  * alternates its glow accent purely for visual rhythm, reusing the
- * same two accents already defined in globals.css.
+ * same two accents already defined in globals.css. Both entries
+ * include a `repoUrl` since these repos are now public on GitHub.
  */
 const SQUAD_PROJECTS: readonly Project[] = [
   {
@@ -73,6 +82,7 @@ const SQUAD_PROJECTS: readonly Project[] = [
     description:
       "A beach-themed restaurant site built to give Sandy's a warm, welcoming online home for its menu and story.",
     url: "https://sandys-production.up.railway.app",
+    repoUrl: "https://github.com/cmest005-andy/sandys",
   },
   {
     id: "primary-care-johns-creek",
@@ -81,19 +91,26 @@ const SQUAD_PROJECTS: readonly Project[] = [
     description:
       "A primary care physician group site featuring a full care team, services overview, health tips blog, and appointment info.",
     url: "https://primary-care-johns-creek-production.up.railway.app",
+    repoUrl: "https://github.com/cmest005-andy/primary-care-johns-creek",
   },
 ] as const;
 
 /**
  * Single project card — a gradient header band (no external images)
- * plus a glow heading, plain legible description, and an external
- * "Visit Site" link that opens in a new tab. Extracted into its own
- * component so both the "Main Project" and "Squad-Built Demos"
- * sections render identical card markup (Single Responsibility: this
- * component only knows how to render one project).
+ * plus a glow heading, plain legible description, an external
+ * "Visit Site" link, and (when `repoUrl` is present) a second
+ * "View Source" link. Extracted into its own component so both the
+ * "Main Project" and "Squad-Built Demos" sections render identical
+ * card markup (Single Responsibility: this component only knows how
+ * to render one project).
  */
 function ProjectCard({ project }: { project: Project }) {
   const isCyan = project.glow === "cyan";
+  // Shared class string for both external links, so "Visit Site" and
+  // "View Source" stay visually identical without duplicating markup.
+  const linkClassName = `mt-2 inline-flex w-fit items-center gap-1 font-display text-xs uppercase tracking-[0.2em] ${
+    isCyan ? "text-glow-cyan" : "text-glow-magenta"
+  } hover:underline`;
 
   return (
     <article
@@ -114,7 +131,8 @@ function ProjectCard({ project }: { project: Project }) {
       />
 
       {/* Card body — project name (label, gets glow) + plain legible
-          description + external "Visit Site" link. */}
+          description + external "Visit Site" link, plus an optional
+          "View Source" link when a public repo is available. */}
       <div className="flex flex-col gap-3 p-6">
         <h3 className={isCyan ? "text-glow-cyan" : "text-glow-magenta"}>
           {project.name}
@@ -129,13 +147,26 @@ function ProjectCard({ project }: { project: Project }) {
           href={project.url}
           target="_blank"
           rel="noopener noreferrer"
-          className={`mt-2 inline-flex w-fit items-center gap-1 font-display text-xs uppercase tracking-[0.2em] ${
-            isCyan ? "text-glow-cyan" : "text-glow-magenta"
-          } hover:underline`}
+          className={linkClassName}
         >
           Visit Site
           <span aria-hidden="true">&rarr;</span>
         </a>
+        {/* "View Source" only renders when the project supplies a
+            repoUrl — projects with private repos (e.g. the Main
+            Project golf app) simply don't set this field, so no
+            per-card conditional logic lives outside this component. */}
+        {project.repoUrl && (
+          <a
+            href={project.repoUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className={linkClassName}
+          >
+            View Source
+            <span aria-hidden="true">&rarr;</span>
+          </a>
+        )}
       </div>
     </article>
   );
@@ -193,7 +224,7 @@ export default function ProjectsPage() {
           four-agent squad described on /crew. Rendered from the
           SQUAD_PROJECTS data array; each card gets a gradient header
           band (no external images) plus a glow heading, plain legible
-          description, and an external "Visit Site" link.
+          description, and external "Visit Site" / "View Source" links.
           --------------------------------------------------------------- */}
       <section aria-label="Squad-built demos" className="flex flex-col gap-6 py-8">
         <div className="flex flex-col gap-3">
