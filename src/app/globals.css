@@ -1,26 +1,123 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
+/*
+ * ==========================================================================
+ * TRON / ARCADE THEME TOKENS
+ * ==========================================================================
+ * Tailwind v4 uses a CSS-first configuration model. All custom design
+ * tokens (colors, radii, fonts) MUST be declared here inside an @theme
+ * block so Tailwind generates matching utility classes (e.g. bg-neon-cyan-500).
+ *
+ * IMPORTANT (lesson logged in errors-global.md from a prior project):
+ * A tailwind.config.ts file alone does nothing in Tailwind v4 — it is
+ * silently ignored with zero build errors, producing a completely
+ * unstyled site. Do NOT reintroduce a JS config file for theming; this
+ * @theme block is the single source of truth for design tokens.
+ * ==========================================================================
+ */
+@theme {
+  /* ---- Base surface tokens: near-black navy/charcoal, never pure black ---- */
+  --color-arcade-bg: #05070d;
+  --color-arcade-surface: #0b0f1a;
+  --color-arcade-border: #1c2333;
+
+  /* ---- Neon Cyan scale ---- */
+  --color-neon-cyan-50: #ecfeff;
+  --color-neon-cyan-100: #cffafe;
+  --color-neon-cyan-200: #a5f3fc;
+  --color-neon-cyan-300: #67e8f9;
+  --color-neon-cyan-400: #22d3ee;
+  --color-neon-cyan-500: #06e5f5;
+  --color-neon-cyan-600: #00c2d1;
+  --color-neon-cyan-700: #0891a8;
+  --color-neon-cyan-800: #0e7490;
+  --color-neon-cyan-900: #164e63;
+  --color-neon-cyan-950: #083344;
+
+  /* ---- Neon Magenta scale ---- */
+  --color-neon-magenta-50: #fdf2fb;
+  --color-neon-magenta-100: #fbe5f8;
+  --color-neon-magenta-200: #f8ccf2;
+  --color-neon-magenta-300: #f4a3e6;
+  --color-neon-magenta-400: #f767d6;
+  --color-neon-magenta-500: #f733c5;
+  --color-neon-magenta-600: #e017a8;
+  --color-neon-magenta-700: #ba0d87;
+  --color-neon-magenta-800: #970f6f;
+  --color-neon-magenta-900: #7c105d;
+  --color-neon-magenta-950: #4d0338;
+
+  /* ---- Radius tokens ---- */
+  --radius-arcade-sm: 0.375rem;
+  --radius-arcade-md: 0.75rem;
+  --radius-arcade-lg: 1.25rem;
+
+  /* ---- Font tokens (populated via CSS variables set by next/font in layout.tsx) ---- */
+  --font-display: var(--font-orbitron), "Orbitron", sans-serif;
+  --font-body: var(--font-inter), "Inter", ui-sans-serif, system-ui, sans-serif;
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+/* ==========================================================================
+ * GLOBAL BASE STYLES
+ * ==========================================================================
+ */
+html,
+body {
+  height: 100%;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background-color: var(--color-arcade-bg);
+  /* Light, high-contrast body copy on the near-black background so long-form
+     content (journey/crew pages) stays legible — deliberately NOT neon. */
+  color: #e5e7eb;
+  font-family: var(--font-body);
+}
+
+/* Headings, nav, and buttons use the retro-futuristic display font. */
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+  font-family: var(--font-display);
+  letter-spacing: 0.02em;
+}
+
+/* ==========================================================================
+ * NEON GLOW UTILITIES
+ * ==========================================================================
+ * Reusable glow effects for headings, borders, and buttons. Kept generic
+ * so any element can opt in to either accent color.
+ * ==========================================================================
+ */
+.text-glow-cyan {
+  color: var(--color-neon-cyan-400);
+  text-shadow:
+    0 0 4px var(--color-neon-cyan-400),
+    0 0 14px var(--color-neon-cyan-600),
+    0 0 28px var(--color-neon-cyan-800);
+}
+
+.text-glow-magenta {
+  color: var(--color-neon-magenta-400);
+  text-shadow:
+    0 0 4px var(--color-neon-magenta-400),
+    0 0 14px var(--color-neon-magenta-600),
+    0 0 28px var(--color-neon-magenta-800);
+}
+
+.border-glow-cyan {
+  border: 1px solid var(--color-neon-cyan-500);
+  box-shadow:
+    0 0 6px var(--color-neon-cyan-500),
+    0 0 18px var(--color-neon-cyan-700) inset;
+}
+
+.border-glow-magenta {
+  border: 1px solid var(--color-neon-magenta-500);
+  box-shadow:
+    0 0 6px var(--color-neon-magenta-500),
+    0 0 18px var(--color-neon-magenta-700) inset;
 }
