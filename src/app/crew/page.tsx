@@ -1,8 +1,8 @@
 /**
- * The Crew route — the four-agent explainer.
+ * The Crew route — the five-agent explainer.
  *
  * Explains how the actual squad that builds/maintains this site (and
- * Andy's other projects) works: four CrewAI agents, each with a single
+ * Andy's other projects) works: five CrewAI agents, each with a single
  * responsibility, running sequentially on every task.
  *
  * Visual language mirrors the patterns already established on Home
@@ -15,7 +15,7 @@
  *  - Cards reuse `bg-arcade-surface` + `.border-glow-*` +
  *    `rounded-arcade-md`, the same surface primitives used elsewhere.
  *
- * The four agent panels are styled like labeled terminal/console
+ * The five agent panels are styled like labeled terminal/console
  * windows (a monospace-feel header bar, similar to a window titlebar)
  * to lean into the arcade theme, but this is pure JSX/Tailwind
  * composition — no new colors, tokens, or global CSS are introduced.
@@ -29,7 +29,7 @@
 const SQUAD_REPO_URL = "https://github.com/cmest005-andy/crewai_agents";
 
 /**
- * Agent roster, kept data-driven (rather than four hand-rolled JSX
+ * Agent roster, kept data-driven (rather than five hand-rolled JSX
  * blocks) so the squad lineup is easy to reorder/extend later without
  * touching the rendering logic (Open/Closed). Each entry alternates its
  * glow accent purely for visual rhythm, reusing the same two accents
@@ -58,13 +58,27 @@ const AGENTS = [
     body: "The Reviewer reads every file the Developer changed and checks it for correctness and security, and confirms the work actually matches the original plan — flagging any scope creep along the way. It issues one of three verdicts: APPROVED, APPROVED WITH COMMENTS, or NEEDS REVISION.",
   },
   {
+    id: "visual-qa",
+    terminalTitle: "visual-qa@squad:~$",
+    name: "Visual QA Engineer",
+    glow: "magenta",
+    body: "The Visual QA Engineer closes a gap the Reviewer can't — it actually starts the project's dev server, loads every page in a real headless browser, and checks for problems that only show up at runtime: WCAG contrast failures, pages rendering as default black-on-white because a theme silently failed to apply, and broken images. It only runs for stacks with a browsable UI (Next.js, Nuxt, SvelteKit, React, Vue), and issues one of three verdicts: PASS, PASS WITH WARNINGS, or FAIL.",
+  },
+  {
     id: "scribe",
     terminalTitle: "scribe@squad:~$",
     name: "Scribe",
-    glow: "magenta",
+    glow: "cyan",
     body: "The Scribe is the last agent to run on every task. It writes a short summary of what was built into that project's persistent memory, and logs any resolved errors or lessons learned to both a project-specific error log and a cross-project global error log, so the whole squad benefits going forward.",
   },
 ] as const;
+
+/**
+ * Total agent count, derived from the roster rather than hardcoded, so
+ * layout logic below (orphan-avoidance in the grid) stays correct even
+ * if the roster is extended/reordered later.
+ */
+const AGENT_COUNT = AGENTS.length;
 
 export default function CrewPage() {
   return (
@@ -85,7 +99,7 @@ export default function CrewPage() {
 
         <p className="max-w-2xl text-base leading-relaxed text-gray-300 sm:text-lg">
           This site — and the rest of Andy&apos;s projects — is built by a
-          four-agent CrewAI squad, not a single chatbot. Each agent has one
+          five-agent CrewAI squad, not a single chatbot. Each agent has one
           job, runs in a fixed sequence, and hands off cleanly to the next.
           Here&apos;s how each one works.
         </p>
@@ -108,59 +122,74 @@ export default function CrewPage() {
       {/* ---------------------------------------------------------------
           Agent panels — styled like labeled terminal windows, one per
           agent, rendered in strict squad order (Orchestrator, Developer,
-          Reviewer, Scribe).
+          Reviewer, Visual QA Engineer, Scribe).
+
+          Grid: 1 column on mobile, 2 on small screens, 3 on large
+          screens and up. With 5 panels, the 2-column breakpoint would
+          otherwise leave a single orphaned panel in the last row, so
+          the final panel spans both columns at that breakpoint only
+          (and reverts to a normal single column at the 3-column
+          breakpoint, where 5 panels sit evenly as 3 + 2).
           --------------------------------------------------------------- */}
       <section
-        aria-label="The four-agent squad"
-        className="grid grid-cols-1 gap-6 py-8 sm:grid-cols-2"
+        aria-label="The five-agent squad"
+        className="grid grid-cols-1 gap-6 py-8 sm:grid-cols-2 lg:grid-cols-3"
       >
-        {AGENTS.map((agent) => (
-          <article
-            key={agent.id}
-            className={`flex flex-col overflow-hidden rounded-arcade-md bg-arcade-surface ${
-              agent.glow === "cyan" ? "border-glow-cyan" : "border-glow-magenta"
-            }`}
-          >
-            {/* Terminal-style header bar — window "titlebar" dots plus a
-                monospace-feel prompt label, using the display font that's
-                already used for headings/labels site-wide. */}
-            <header
-              className={`flex items-center gap-2 border-b px-4 py-2 ${
-                agent.glow === "cyan"
-                  ? "border-neon-cyan-700/60"
-                  : "border-neon-magenta-700/60"
-              }`}
+        {AGENTS.map((agent, index) => {
+          // True only for the last panel when the roster count is odd
+          // and we're at the 2-column breakpoint — the case that would
+          // otherwise strand a single panel alone in its own row.
+          const isOrphanAtTwoColumns =
+            index === AGENT_COUNT - 1 && AGENT_COUNT % 2 !== 0;
+
+          return (
+            <article
+              key={agent.id}
+              className={`flex flex-col overflow-hidden rounded-arcade-md bg-arcade-surface ${
+                agent.glow === "cyan" ? "border-glow-cyan" : "border-glow-magenta"
+              } ${isOrphanAtTwoColumns ? "sm:col-span-2 lg:col-span-1" : ""}`}
             >
-              <span className="flex gap-1.5" aria-hidden="true">
-                <span className="h-2.5 w-2.5 rounded-full bg-neon-magenta-500/70" />
-                <span className="h-2.5 w-2.5 rounded-full bg-neon-cyan-500/70" />
-                <span className="h-2.5 w-2.5 rounded-full bg-arcade-border" />
-              </span>
-              <span
-                className={`font-display text-xs tracking-tight ${
-                  agent.glow === "cyan" ? "text-glow-cyan" : "text-glow-magenta"
+              {/* Terminal-style header bar — window "titlebar" dots plus a
+                  monospace-feel prompt label, using the display font that's
+                  already used for headings/labels site-wide. */}
+              <header
+                className={`flex items-center gap-2 border-b px-4 py-2 ${
+                  agent.glow === "cyan"
+                    ? "border-neon-cyan-700/60"
+                    : "border-neon-magenta-700/60"
                 }`}
               >
-                {agent.terminalTitle}
-              </span>
-            </header>
+                <span className="flex gap-1.5" aria-hidden="true">
+                  <span className="h-2.5 w-2.5 rounded-full bg-neon-magenta-500/70" />
+                  <span className="h-2.5 w-2.5 rounded-full bg-neon-cyan-500/70" />
+                  <span className="h-2.5 w-2.5 rounded-full bg-arcade-border" />
+                </span>
+                <span
+                  className={`font-display text-xs tracking-tight ${
+                    agent.glow === "cyan" ? "text-glow-cyan" : "text-glow-magenta"
+                  }`}
+                >
+                  {agent.terminalTitle}
+                </span>
+              </header>
 
-            {/* Panel body — agent name (label, gets glow) + plain legible
-                description copy (never glow). */}
-            <div className="flex flex-col gap-2 p-6">
-              <h3
-                className={
-                  agent.glow === "cyan" ? "text-glow-cyan" : "text-glow-magenta"
-                }
-              >
-                {agent.name}
-              </h3>
-              <p className="text-sm leading-relaxed text-gray-300 sm:text-base">
-                {agent.body}
-              </p>
-            </div>
-          </article>
-        ))}
+              {/* Panel body — agent name (label, gets glow) + plain legible
+                  description copy (never glow). */}
+              <div className="flex flex-col gap-2 p-6">
+                <h3
+                  className={
+                    agent.glow === "cyan" ? "text-glow-cyan" : "text-glow-magenta"
+                  }
+                >
+                  {agent.name}
+                </h3>
+                <p className="text-sm leading-relaxed text-gray-300 sm:text-base">
+                  {agent.body}
+                </p>
+              </div>
+            </article>
+          );
+        })}
       </section>
 
       {/* ---------------------------------------------------------------
@@ -173,7 +202,7 @@ export default function CrewPage() {
         </h2>
 
         <p className="max-w-3xl text-base leading-relaxed text-gray-300 sm:text-lg">
-          The reason this squad works as a team and not just four separate
+          The reason this squad works as a team and not just five separate
           prompts is the Scribe&apos;s memory + error-log system. Because the
           Scribe writes a summary of every task into that project&apos;s
           persistent memory, the Orchestrator never starts a new task
